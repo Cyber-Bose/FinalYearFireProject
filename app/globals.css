@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+:root {
+  --background: #faf8f6; /* Polished warm-ash light background */
+  --foreground: #1c130d; /* Warm charcoal dark text */
+  
+  --status-safe: #0d9488; /* Calm teal/emerald green */
+  --status-warning: #ea580c; /* Warning warm orange */
+  --status-critical: #dc2626; /* Warning red */
+  --brand-accent: #f97316; /* Fire orange */
+  
+  --glass-bg: rgba(255, 253, 250, 0.75);
+  --glass-border: rgba(249, 115, 22, 0.08);
+  --glass-shadow: rgba(28, 19, 13, 0.04);
+
+  --sidebar-card-bg: #ffffff;
+  --sidebar-card-border: #e2e8f0;
+  --sidebar-icon-bg: #f8fafc;
+  --sidebar-icon-border: #e2e8f0;
+}
+
+.dark {
+  --background: #050302; /* Polished deep coal/charcoal black */
+  --foreground: #f4eae1; /* Ash white readable text */
+  
+  --status-safe: #00ff66; /* Neon green */
+  --status-warning: #ff9000; /* Neon warning orange */
+  --status-critical: #ff2a00; /* Neon red */
+  --brand-accent: #ff6b00; /* Neon fire orange */
+  
+  --glass-bg: rgba(12, 9, 8, 0.85);
+  --glass-border: rgba(255, 107, 0, 0.12);
+  --glass-shadow: rgba(0, 0, 0, 0.7);
+
+  --sidebar-card-bg: #050505;
+  --sidebar-card-border: rgba(15, 23, 42, 0.6);
+  --sidebar-icon-bg: #0a0a0a;
+  --sidebar-icon-border: #0f172a;
+}
+
+@theme {
+  --color-status-safe: var(--status-safe);
+  --color-status-warning: var(--status-warning);
+  --color-status-critical: var(--status-critical);
+  --color-brand-accent: var(--brand-accent);
+  
+  --color-glass-bg: var(--glass-bg);
+  --color-glass-border: var(--glass-border);
+  --color-glass-shadow: var(--glass-shadow);
+  
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-shake: shake 0.5s ease-in-out infinite;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px) rotate(-0.5deg); }
+  75% { transform: translateX(3px) rotate(0.5deg); }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+}
+
+/* Glassmorphism panel helper utility */
+.glass-panel {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px 0 var(--glass-shadow);
+}
+
+/* Hide scrollbar utility for widgets */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Animated shifting border glow based on dashboard severity */
+.metric-card-glow-safe {
+  position: relative;
+}
+.metric-card-glow-safe::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.02));
+  z-index: -1;
+  pointer-events: none;
+}
+
+.metric-card-glow-warning {
+  position: relative;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.05);
+}
+.metric-card-glow-warning::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(245, 158, 11, 0.05));
+  z-index: -1;
+  pointer-events: none;
+  animation: border-pulse 3s ease-in-out infinite;
+}
+
+.metric-card-glow-critical {
+  position: relative;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.12);
+}
+.metric-card-glow-critical::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.5), rgba(239, 68, 68, 0.1));
+  z-index: -1;
+  pointer-events: none;
+  animation: border-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes border-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  animation: marquee 20s linear infinite;
+}

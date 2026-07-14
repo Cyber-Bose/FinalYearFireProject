@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper to get user document data
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Helper to check if user has admin role
+    function isAdmin() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        getUserData().role == 'admin';
+    }
+
+    // Match rules for user accounts
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      // Only admins can create/update/delete directory profiles
+      allow write: if isAdmin();
+    }
+
+    // Match rules for telemetry devices
+    match /devices/{deviceId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin();
+      allow delete: if isAdmin();
+      
+      // Update rules for devices
+      allow update: if isAuthenticated() && (
+        // 1. Admin can modify any device setting or value
+        isAdmin() || 
+        (
+          // 2. Regular users can only modify their own device
+          resource.data.userId == request.auth.uid &&
+          // They must include their own UID as the actor
+          request.resource.data.updatedByUid == request.auth.uid &&
+          // Enforce editing only the thresholdValue and updatedByUid fields
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['thresholdValue', 'updatedByUid'])
+        )
+      );
+    }
+
+    // Match rules for emergency logs (alerts)
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Match rules for SMS routing rules
+    match /sms_alert_routing/{ruleId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Match rules for global setting configurations
+    match /settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Match rules for audit logs
+    match /auditLogs/{logId} {
+      allow read: if isAuthenticated();
+      // Audit logs can ONLY be written by backend triggers. Disable client-side writes completely.
+      allow write: if false;
+    }
+  }
+}
